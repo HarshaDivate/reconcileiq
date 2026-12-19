@@ -1,7 +1,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 let results=[],page=0;const size=50;
-function parse(text){const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);if(lines.shift()!=="txn_id,cents")throw Error("Expected header txn_id,cents");if(lines.length>50000)throw Error("Maximum 50,000 rows per source");return lines.map((line,i)=>{const m=/^([A-Za-z0-9_-]{1,80}),(-?\d+)$/.exec(line);if(!m||!Number.isSafeInteger(Number(m[2]))||Math.abs(Number(m[2]))>1e9)throw Error("Invalid row "+(i+2));return [m[1],Number(m[2])];});}
+function parse(text){const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);if(lines.shift()!=="txn_id,cents")throw Error("Expected header txn_id,cents");if(lines.length>50000)throw Error("Maximum 50,000 rows per source");return lines.map((line,i)=>{const m=/^([A-Za-z0-9_][A-Za-z0-9_-]{0,79}),(-?\d+)$/.exec(line);if(!m||!Number.isSafeInteger(Number(m[2]))||Math.abs(Number(m[2]))>1e9)throw Error("Invalid row "+(i+2));return [m[1],Number(m[2])];});}
 function aggregate(rows){const map=new Map();for(const [id,cents] of rows){const x=map.get(id)||[0,0];x[0]++;x[1]+=cents;map.set(id,x);}return map;}
 function reconcile(bank,ledger){const b=aggregate(bank),l=aggregate(ledger);return [...new Set([...b.keys(),...l.keys()])].sort().map(id=>{const [bc,ba]=b.get(id)||[0,0],[lc,la]=l.get(id)||[0,0];return [id,bc,lc,ba,la,ba-la,bc>1||lc>1?"duplicate":!bc?"missing_bank":!lc?"missing_ledger":ba!==la?"amount_mismatch":"matched"];});}
 function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n;}
