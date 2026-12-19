@@ -1,0 +1,9 @@
+// Create each measure separately in Power BI Desktop.
+Transaction IDs = COUNTROWS(Results)
+Matched IDs = CALCULATE([Transaction IDs], KEEPFILTERS(Results[status] = "matched"))
+Exceptions = [Transaction IDs] - [Matched IDs]
+Match Rate = DIVIDE([Matched IDs], [Transaction IDs])
+Net Difference = DIVIDE(SUM(Results[difference_cents]), 100)
+Absolute Difference = DIVIDE(SUMX(Results, ABS(Results[difference_cents])), 100)
+Bank Source Rows = SUM(Results[bank_count])
+Ledger Source Rows = SUM(Results[ledger_count])
